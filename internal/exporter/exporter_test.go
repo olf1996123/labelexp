@@ -58,3 +58,11 @@ func TestExportRejectsInvalidJSON(t *testing.T) {
 		t.Fatalf("err = %v, want invalid json", err)
 	}
 }
+
+func TestExportScannerLimit(t *testing.T) {
+	input := `{"text":"` + strings.Repeat("a", 80) + `","label":"x"}`
+	_, err := Export(strings.NewReader(input), io.Discard, Options{MaxLineBytes: 32})
+	if err == nil || !strings.Contains(err.Error(), "exceeds") {
+		t.Fatalf("err = %v, want line limit error", err)
+	}
+}
